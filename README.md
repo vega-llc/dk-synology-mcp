@@ -263,12 +263,30 @@ docker build -t synology-mcp .
 docker run --env-file .env -i synology-mcp
 ```
 
-### SSE transport (network-accessible)
+### Config file on a mounted volume
 
-Uncomment the relevant lines in `docker-compose.yml`, or run:
+Instead of passing every NAS variable to the container, put them in a dotenv file
+on a volume and set `SYNOLOGY_ENV_FILE`:
+
+```yaml
+    environment:
+      SYNOLOGY_ENV_FILE: /app/config/synology.env
+    volumes:
+      - ./synology-mcp/config:/app/config:ro
+```
+
+The file uses the same `SYNOLOGY_NASn_*` variables as `.env`. Keep it out of git.
+
+### HTTP transports (network-accessible)
+
+Set `MCP_TRANSPORT` to `streamable-http` (recommended) or `sse`, or pass `--transport`.
+HTTP transports require `MCP_AUTH_TOKEN`; clients must send `Authorization: Bearer <token>`.
+`GET /health` needs no token. `MCP_HTTP_HOST` (default `0.0.0.0`) and `MCP_HTTP_PORT` (default `8000`)
+control the listener. Streamable HTTP is served at `/mcp`.
 
 ```bash
-docker run --env-file .env -p 8080:8080 synology-mcp --transport sse --port 8080
+docker run --env-file .env -e MCP_TRANSPORT=streamable-http -e MCP_AUTH_TOKEN=... \
+  -p 8000:8000 synology-mcp
 ```
 
 ## Multi-NAS Usage

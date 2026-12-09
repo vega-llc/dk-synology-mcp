@@ -66,8 +66,13 @@ def load_config() -> ServerConfig:
     """Load configuration from environment variables.
 
     Supports SYNOLOGY_NAS1_*, SYNOLOGY_NAS2_*, ... SYNOLOGY_NAS9_* patterns.
+    SYNOLOGY_ENV_FILE may name a dotenv file (e.g. a mounted volume); real
+    environment variables still win over values in the file.
     """
-    load_dotenv()
+    env_file = os.getenv("SYNOLOGY_ENV_FILE")
+    if env_file and not os.path.isfile(env_file):
+        raise FileNotFoundError(f"SYNOLOGY_ENV_FILE not found: {env_file}")
+    load_dotenv(env_file) if env_file else load_dotenv()
 
     config = ServerConfig(
         log_level=os.getenv("SYNOLOGY_LOG_LEVEL", "INFO"),
